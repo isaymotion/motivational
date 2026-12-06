@@ -3,9 +3,9 @@ window.APP_META = {
   name: 'MI Trainer',
   short: 'MI',
   tagline: 'Motivational Interviewing study app',
-  version: '1.17.0',
+  version: '1.18.0',
   repo: 'motivational',
-  attribution: 'App created by Isabella Navarro, MD. Latest version November 2026. isaymotion@gmail.com'
+  attribution: 'App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com'
 };
 
 /* Other isaymotion apps, listed as the last group ("Other apps") in the menu. External links only:
