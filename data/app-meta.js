@@ -3,7 +3,7 @@ window.APP_META = {
   name: 'MI Trainer',
   short: 'MI',
   tagline: 'Motivational Interviewing study app',
-  version: '1.18.0',
+  version: '1.19.0',
   repo: 'motivational',
   attribution: 'App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com'
 };
