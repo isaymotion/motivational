@@ -4,6 +4,16 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.21.0',
+    date: '2026-12-17',
+    title: 'Design refresh to match the other apps',
+    items: [
+      { type: 'update', text: "New phone top bar, the same as the Kaplan, Stahl and DSM-5-TR apps: menu, back, forward, the app name, a search button and Aa. Tap the search button to search full screen; Cancel closes it." },
+      { type: 'update', text: "Aa now opens Display, which holds text size, light or dark theme (moved here from the top bar on phones) and the colour themes." },
+      { type: 'update', text: "The last tab is now More. It opens the menu from the bottom of the screen, with Display and Back up your data at the end. The What's new count shows on it." }
+    ]
+  },
+  {
     version: '1.20.0',
     date: '2026-12-15',
     title: 'Colour themes',
