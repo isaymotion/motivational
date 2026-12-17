@@ -705,3 +705,36 @@ button.nav-item{width:100%;border:0;background:none;font:inherit;color:inherit;t
 }
 .text-size-panel .seg label:has(input[name="panelTheme"]){flex:1 1 auto}
 .text-size-panel .seg input[name="panelTheme"]+span{white-space:nowrap}
+
+/* ---------- Section list beside the text / Jump to a section bar (chapter guide) ---------- */
+.secnav-bar{position:sticky;top:var(--top);z-index:25;margin:0 calc(-1*clamp(16px,4vw,32px)) 18px;padding:8px clamp(16px,4vw,32px);background:var(--paper);border-bottom:1px solid var(--rule);transition:transform .22s ease}
+.secnav-bar details{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-md)}
+.secnav-bar summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:0 14px;cursor:pointer;font:700 .92rem/1.2 var(--sans);list-style:none}
+.secnav-bar summary::-webkit-details-marker{display:none}
+.secnav-bar__l::before{content:"";display:inline-block;width:0;height:0;border:5px solid transparent;border-left-color:currentColor;margin-right:6px;transition:transform .15s}
+.secnav-bar details[open] .secnav-bar__l::before{transform:rotate(90deg) translate(2px,-2px)}
+.secnav-bar__cur{font:600 .8rem/1 var(--sans);color:var(--ink-3);font-variant-numeric:tabular-nums}
+.secnav-bar .secnav{max-height:55vh;overflow:auto;padding:0 6px 8px;border-top:1px solid var(--rule)}
+.secnav ol{list-style:none;margin:0;padding:6px 0 0}
+.secnav a{display:grid;grid-template-columns:1.8em minmax(0,1fr);gap:6px;align-items:start;padding:8px 8px 8px 10px;border-radius:8px;border-left:3px solid transparent;text-decoration:none;color:var(--ink-2);font:500 .9rem/1.3 var(--sans)}
+.secnav a:hover{background:color-mix(in srgb,var(--accent,var(--ink)) 10%,var(--surface));color:var(--ink)}
+.secnav a.is-current{border-left-color:var(--accent,var(--ink));background:color-mix(in srgb,var(--accent,var(--ink)) 12%,var(--surface));color:var(--ink);font-weight:700}
+.secnav__n{color:var(--ink-3);font-variant-numeric:tabular-nums}
+.secnav--side{display:none}
+.guide__sec{scroll-margin-top:calc(var(--top) + 76px)}
+.guide__sec h2:focus{outline:0}
+@media (min-width:1100px) and (orientation:landscape),(min-width:1280px){
+ html:not([data-secnav="bar"]) .secnav-bar{display:none}
+ html:not([data-secnav="bar"]) .secgrid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:32px;align-items:start}
+ html:not([data-secnav="bar"]) .secgrid .guide{max-width:var(--measure);min-width:0}
+ html:not([data-secnav="bar"]) .secnav--side{display:block;position:sticky;top:calc(var(--top) + 16px);max-height:calc(100vh - var(--top) - 36px);overflow:auto;padding-right:4px}
+ html:not([data-secnav="bar"]) .secnav--side ol{padding-top:0}
+ html:not([data-secnav="bar"]) .guide__sec{scroll-margin-top:calc(var(--top) + 16px)}
+}
+@media (min-width:1280px){html:not([data-secnav="bar"]) .secgrid{grid-template-columns:232px minmax(0,1fr);gap:36px}}
+html.focus-mode .secnav-bar,html.focus-mode .secnav--side{display:none !important}
+html.focus-mode .secgrid{display:block}
+/* The bar hides on scroll down and returns on scroll up (same body class as the phone tab bar), unless its list is open or it has focus. */
+body.tabbar-hidden .secnav-bar:not(:focus-within):not(:has(details[open])){transform:translateY(-115%);pointer-events:none}
+@media (prefers-reduced-motion:reduce){.secnav-bar{transition:none}}
+@media print{.secnav-bar,.secnav--side{display:none !important}.secgrid{display:block}.secnav-bar{transform:none}}

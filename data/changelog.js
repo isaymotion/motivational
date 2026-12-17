@@ -4,6 +4,16 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.23.0',
+    date: '2026-12-18',
+    title: 'Section list beside the text',
+    items: [
+      { type: 'feature', text: 'Chapter study guides now have a list of sections beside the text on tablets held sideways and computers. It follows you as you read and marks the section you are in. It replaces the row of section buttons at the top of each chapter.' },
+      { type: 'feature', text: 'New choice under Aa: Section list. Choose Beside the text or Drop-down bar (the Jump to a section bar) on tablets held sideways and computers.' },
+      { type: 'feature', text: 'On phones and upright tablets, the Jump to a section bar stays under the top bar, slides away while you read down and comes back when you scroll up a little.' }
+    ]
+  },
+  {
     version: '1.22.0',
     date: '2026-12-17',
     title: 'Save the app for offline use',

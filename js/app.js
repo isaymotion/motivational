@@ -204,6 +204,10 @@
   setTopVar();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(setTopVar);
 
+  /* ===== Section list placement (Aa panel): 'side' (default) or 'bar' ===== */
+  function applySecNav() { if (store.get('secNav', 'side') === 'bar') document.documentElement.setAttribute('data-secnav', 'bar'); else document.documentElement.removeAttribute('data-secnav'); }
+  applySecNav();
+
   /* ===== Text size (Aa panel) ===== */
   var TEXT_SIZES = [['90', 'textsize.smaller'], ['100', 'textsize.default'], ['112.5', 'textsize.larger'], ['125', 'textsize.largest']];   // [value, strings key]
   function syncSizeRadios(v) {   // the text-size segment on the About page
@@ -232,7 +236,15 @@
       }).join('') + '</div>' +
         '<p class="text-size-panel__title">' + esc(t('theme.title')) + '</p><div class="seg">' + ['auto', 'light', 'dark'].map(function (m) {
           return '<label><input type="radio" name="panelTheme" value="' + m + '"' + (th === m ? ' checked' : '') + '><span>' + esc(t('theme.' + m)) + '</span></label>';
-        }).join('') + '</div>' + (window.Skins ? Skins.pickerHTML(t('skin.title')) : '');
+        }).join('') + '</div>' + secNavSeg() + (window.Skins ? Skins.pickerHTML(t('skin.title')) : '');
+    }
+    /* Section list (chapter guide): beside the text on wide landscape screens, or the drop-down bar. Offered only where the choice applies. */
+    function secNavSeg() {
+      if (!window.matchMedia || !window.matchMedia('(min-width:1100px) and (orientation:landscape),(min-width:1280px)').matches) return '';
+      var sn = store.get('secNav', 'side') === 'bar' ? 'bar' : 'side';
+      return '<p class="text-size-panel__title">' + esc(t('secnav.title')) + '</p><div class="seg">' + ['side', 'bar'].map(function (m) {
+        return '<label><input type="radio" name="secNav" value="' + m + '"' + (sn === m ? ' checked' : '') + '><span>' + esc(t('secnav.' + m)) + '</span></label>';
+      }).join('') + '</div>';
     }
     function open() { build(); panel.hidden = false; btn.setAttribute('aria-expanded', 'true'); var f = panel.querySelector('input:checked'); if (f) f.focus(); }
     function close() { if (panel.hidden) return; panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
@@ -242,6 +254,7 @@
     window.openDisplayPanel = function () { setTimeout(open, 0); };
     panel.addEventListener('change', function (e) {
       if (e.target.name === 'skin' && window.Skins) Skins.set(e.target.value);
+      if (e.target.name === 'secNav') { if (e.target.value === 'bar') store.set('secNav', 'bar'); else store.del('secNav'); applySecNav(); route({ keepScroll: true }); }
       if (e.target.name === 'textSize') { store.set('textSize', e.target.value); applyTextSize(e.target.value); syncSizeRadios(e.target.value); }
     });
     document.addEventListener('click', function (e) { if (!panel.hidden && !panel.contains(e.target) && e.target !== btn && !btn.contains(e.target)) close(); });
@@ -950,18 +963,60 @@
   AFTER.c = function (id, mode) {
     var act = main.querySelector('.mode.is-active'), bar = main.querySelector('.modes');
     if (act && bar && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = act.offsetLeft - (bar.clientWidth - act.offsetWidth) / 2;
+    if (mode === 'guide') startSecSpy(); else stopSecSpy();
     if (mode === 'cards') wirePlayer();
     if (mode === 'quiz') wireQuiz();
   };
   function guideView(c) {
-    return '<div class="guide">' +
+    return '<div class="secnav-bar no-print"><details><summary><span class="secnav-bar__l">' + esc(t('secnav.jump')) + '</span><span class="secnav-bar__cur" data-secnav-cur></span></summary>' + secNavList(c, esc(t('secnav.jump'))) + '</details></div>' +
+      '<div class="secgrid">' + secNavList(c, esc(t('secnav.label')), 'secnav--side no-print') + '<div class="guide">' +
       (c.quote ? '<blockquote class="quote"><p>“' + esc(c.quote.text) + '”</p><footer>— ' + esc(c.quote.by) + '</footer></blockquote>' : '') +
       '<div class="callout callout--key"><p class="callout__title">Key messages</p><ul>' + c.keyMessages.map(function (k) { return '<li>' + linkTerms(k) + '</li>'; }).join('') + '</ul></div>' +
-      '<nav class="toc" aria-label="In this chapter"><span class="toc__label">In this chapter</span>' + c.sections.map(function (s) { return '<a class="filter" href="#/c/' + c.id + '/guide" data-jump="s-' + esc(s.id) + '">' + esc(s.h) + '</a>'; }).join('') + '</nav>' +
       c.sections.map(function (s) { return '<section class="guide__sec" id="s-' + esc(s.id) + '"><h2>' + esc(s.h) + '</h2>' + renderBlocks(s.blocks) + tlFor('sections', c.id + '/' + s.id) + '</section>'; }).join('') +
       chapterToolsNote(c) +
-      '<div class="next"><a class="btn btn--solid" href="#/c/' + c.id + '/hy">High-yield points →</a> <a class="btn" href="#/c/' + c.id + '/cards">Flashcards</a></div></div>';
+      '<div class="next"><a class="btn btn--solid" href="#/c/' + c.id + '/hy">High-yield points →</a> <a class="btn" href="#/c/' + c.id + '/cards">Flashcards</a></div></div></div>';
   }
+  /* Section list: a sticky side list on wide landscape screens, a sticky "Jump to a section" drop-down elsewhere. Replaces the old row of pills. */
+  function secNavList(c, label, cls) {
+    return '<nav class="secnav' + (cls ? ' ' + cls : '') + '" aria-label="' + label + '"><ol>' + c.sections.map(function (s, i) {
+      return '<li><a href="#/c/' + c.id + '/guide" data-secjump="s-' + esc(s.id) + '" data-sec="s-' + esc(s.id) + '"><span class="secnav__n">' + (i + 1) + '</span><span class="secnav__t">' + esc(s.h) + '</span></a></li>';
+    }).join('') + '</ol></nav>';
+  }
+  var secSpy = null;
+  function stopSecSpy() { if (secSpy) { secSpy.disconnect(); secSpy = null; } }
+  function startSecSpy() {
+    stopSecSpy();
+    var links = main.querySelectorAll('.secnav a[data-sec]'), secs = main.querySelectorAll('.guide .guide__sec'), cur = main.querySelector('[data-secnav-cur]'), bar = main.querySelector('.secnav-bar');
+    if (!secs.length) return;
+    function mark(id) {
+      var idx = 0, i;
+      for (i = 0; i < links.length; i++) {
+        var on = links[i].getAttribute('data-sec') === id;
+        links[i].classList.toggle('is-current', on);
+        if (on) {
+          links[i].setAttribute('aria-current', 'true'); idx = i % secs.length;
+          var nav = links[i].closest('.secnav--side');
+          if (nav && nav.scrollHeight > nav.clientHeight) nav.scrollTop = Math.max(0, links[i].offsetTop - nav.clientHeight / 2);
+        } else links[i].removeAttribute('aria-current');
+      }
+      if (cur) cur.textContent = (idx + 1) + ' of ' + secs.length;
+    }
+    if ('IntersectionObserver' in window) {
+      var off = headerH() + (bar && bar.offsetHeight ? bar.offsetHeight : 0) + 12;
+      secSpy = new IntersectionObserver(function (entries) { entries.forEach(function (e) { if (e.isIntersecting) mark(e.target.id); }); }, { rootMargin: '-' + off + 'px 0px -60% 0px' });
+      for (var i = 0; i < secs.length; i++) secSpy.observe(secs[i]);
+    }
+    mark(secs[0].id);
+  }
+  window.addEventListener('hashchange', stopSecSpy);
+  main.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('[data-secjump]') : null;
+    if (!a) return;
+    e.preventDefault();
+    var d = a.closest('details'); if (d) d.removeAttribute('open');
+    var el = document.getElementById(a.getAttribute('data-secjump'));
+    if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); }
+  });
   main.addEventListener('click', function (e) {
     var a = e.target.closest ? e.target.closest('[data-jump]') : null;
     if (!a) return;
